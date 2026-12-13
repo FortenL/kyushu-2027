@@ -748,14 +748,13 @@
   }
 
   .expense-form {
-    display: grid;
-    grid-template-columns: 1.3fr 1fr;
+    display: flex;
+    flex-direction: column;
     gap: 8px;
     margin-bottom: 12px;
   }
 
-  .expense-form-row2 {
-    grid-column: 1 / -1;
+  .expense-form-row {
     display: flex;
     gap: 8px;
   }
@@ -788,6 +787,18 @@
   .payer-shared { background-color: #FFF3D6; color: #7A4B00; }
   .payer-xuan { background-color: #FCE9EF; color: #8A2442; }
   .payer-dog { background-color: #E3F2F8; color: #194569; }
+
+  .currency-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 5px;
+    background-color: #EEF4F3;
+    color: var(--hakata-blue);
+    border: 1px solid #9FB3C8;
+    margin-right: 4px;
+  }
 
   /* Checklist & Two-Person Tabs */
   .person-tabs {
@@ -856,6 +867,18 @@
   .checklist-li.done .cl-text {
     text-decoration: line-through;
     color: #6B8299;
+  }
+
+  .shop-cat-badge {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 6px;
+    background-color: #FCE9EF;
+    color: #8A2442;
+    border: 1px solid var(--ume-pink);
+    margin-right: 6px;
   }
 
   .add-item-row {
@@ -1139,11 +1162,11 @@
     <!-- Timeline List -->
     <div id="timeline-container"></div>
 
-    <!-- Daily Expense Tracker with Dual-Person Split / Personal Mode -->
+    <!-- Daily Expense Tracker (Supports JPY & Direct TWD Credit Card Billing + Split/Personal) -->
     <div class="expense-card">
       <h2 class="section-heading">
         <span>💴 當日花費紀錄</span>
-        <span style="font-size:13px; color:var(--pine-green);">支援雙人分帳／個人</span>
+        <span style="font-size:13px; color:var(--pine-green);">支援日圓／台幣帳單＋分帳</span>
       </h2>
 
       <!-- Expense View Mode Toggle -->
@@ -1152,21 +1175,30 @@
         <button class="split-btn" id="btn-exp-personal" onclick="setExpenseViewMode('personal')">👤 個人花費檢視（萱/狗狗）</button>
       </div>
 
-      <!-- Personal Sub-selector (visible only in personal mode) -->
+      <!-- Personal Sub-selector -->
       <div id="personal-filter-bar" style="display:none; margin-bottom:10px; gap:8px;">
         <button class="btn-small" id="btn-filter-xuan" onclick="setPersonalTarget('xuan')" style="flex:1;">只看「萱」的支出</button>
         <button class="btn-small secondary" id="btn-filter-dog" onclick="setPersonalTarget('dog')" style="flex:1;">只看「狗狗」的支出</button>
       </div>
 
       <div class="rate-row">
-        <label for="exchange-rate-input">目前匯率（1 日圓 ＝ 台幣）：</label>
+        <label for="exchange-rate-input">日圓換算匯率（1 日圓 ＝ 台幣）：</label>
         <input type="number" id="exchange-rate-input" class="input-field" style="width:105px; text-align:right;" step="0.001" min="0.01" onchange="updateExchangeRate(this.value)">
       </div>
 
+      <!-- Input Form with Currency Selector (JPY or TWD) -->
       <div class="expense-form">
-        <input type="text" id="exp-name" class="input-field" placeholder="項目（如：燒咖哩）">
-        <input type="number" id="exp-jpy" class="input-field" placeholder="日圓金額" min="0">
-        <div class="expense-form-row2">
+        <div class="expense-form-row">
+          <input type="text" id="exp-name" class="input-field" style="flex:1;" placeholder="消費項目（如：燒咖哩、刷卡買鞋）">
+        </div>
+        <div class="expense-form-row">
+          <select id="exp-currency" class="input-field" style="width:115px;" onchange="updateAmountPlaceholder()">
+            <option value="JPY">🇯🇵 日圓 ¥</option>
+            <option value="TWD">🇹🇼 台幣 NT$</option>
+          </select>
+          <input type="number" id="exp-amount" class="input-field" style="flex:1;" placeholder="輸入日圓金額" min="0">
+        </div>
+        <div class="expense-form-row">
           <select id="exp-payer" class="input-field" style="flex:1;">
             <option value="shared">👫 共同平分（各半）</option>
             <option value="xuan">👩 萱 個人花費</option>
@@ -1184,12 +1216,12 @@
     <button class="back-menu-btn" onclick="scrollToMenu()">⬆️ 返回主選單</button>
   </section>
 
-  <!-- ==================== SECTION 3: 行前清單 ==================== -->
+  <!-- ==================== SECTION 3: 行前清單 & 購買清單 ==================== -->
   <section id="view-checklist" class="view-section">
 
     <!-- Overall Progress Card -->
     <div class="card">
-      <h2 class="section-heading">📊 整體準備進度（共用待辦＋雙人行李）</h2>
+      <h2 class="section-heading">📊 行前準備總進度（待辦＋雙人行李）</h2>
       <div class="progress-wrap">
         <div style="display:flex; justify-content:space-between; font-weight:700;">
           <span id="progress-text">已完成 0 / 0 項</span>
@@ -1207,7 +1239,7 @@
       <ul class="checklist-ul" id="todo-list-ul"></ul>
       <div class="add-item-row">
         <input type="text" id="new-todo-input" class="input-field" style="flex:1;" placeholder="新增待辦（如：預約 Bistro Banquet）">
-        <button class="btn-small" onclick="addChecklistItem('todo')">新增</button>
+        <button class="btn-small" onclick="addChecklistItem()">新增</button>
       </div>
     </div>
 
@@ -1229,6 +1261,29 @@
         <input type="text" id="new-packing-input" class="input-field" style="flex:1; min-width:180px;" placeholder="新增隨身或行李箱物品">
         <button class="btn-small" onclick="addPackingItem(false)">加入此人</button>
         <button class="btn-small secondary" onclick="addPackingItem(true)">兩人同時加入</button>
+      </div>
+    </div>
+
+    <!-- Shopping List (Editable Add / Remove / Check) -->
+    <div class="card" style="border-left: 7px solid var(--ume-pink);">
+      <h2 class="section-heading">
+        <span>🛍️ 日本必買＆代購清單</span>
+        <span id="shopping-count-badge" style="font-size:14px; color:var(--mentaiko-red);">已買 0/0</span>
+      </h2>
+
+      <ul class="checklist-ul" id="shopping-list-ul"></ul>
+
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <div class="add-item-row">
+          <select id="new-shop-cat" class="input-field" style="width:120px;">
+            <option value="藥妝保養">💊 藥妝保養</option>
+            <option value="服飾鞋包">👟 服飾鞋包</option>
+            <option value="零食酒類">🍶 零食酒類</option>
+            <option value="周邊代購">🎁 周邊代購</option>
+          </select>
+          <input type="text" id="new-shop-input" class="input-field" style="flex:1;" placeholder="想買的商品（如：合利他命、GU睡衣）">
+        </div>
+        <button class="btn-small" style="width:100%; padding:9px;" onclick="addShoppingItem()">＋ 加入購買清單</button>
       </div>
     </div>
 
@@ -1283,7 +1338,7 @@
       <div id="quick-info-content" style="font-size:15px;"></div>
     </div>
 
-    <!-- 7-Day Total Budget Summary (Editable eSIM & Insurance + Split Summary) -->
+    <!-- 7-Day Total Budget Summary -->
     <div class="card">
       <h2 class="section-heading">
         <span>💰 旅程總支出彙整表</span>
@@ -1291,7 +1346,7 @@
       </h2>
       <table class="budget-table" id="budget-summary-table"></table>
       <p style="margin:8px 0 0; font-size:14px; color:#526A80;">
-        * 點擊右上角「編輯機票/網卡保險」可手動輸入 eSIM 網卡、旅遊保險與機票實際金額；現場花費會自動同步「每日行程」的雙人與個人記帳。
+        * 現場花費已自動整合你在「每日行程」輸入的<strong>日圓現金</strong>與<strong>台幣信用卡帳單</strong>，並依雙人平分／個人項目精準計算。
       </p>
     </div>
 
@@ -1317,7 +1372,7 @@
 </div>
 
 <script>
-const STORAGE_KEY = 'kitakyushu_2027_handbook_v2';
+const STORAGE_KEY = 'kitakyushu_2027_handbook_v3';
 
 const DEFAULT_DATA = {
   exchangeRate: 0.207,
@@ -1782,13 +1837,13 @@ const DEFAULT_DATA = {
     }
   ],
   expenses: {
-    1: [{ id: 'e1', name: '唐戶市場河豚＆壽司', jpy: 4000, payer: 'shared' }],
-    2: [{ id: 'e2', name: '小倉市區午餐', jpy: 2600, payer: 'shared' }],
-    3: [{ id: 'e3', name: '狗狗生日餐 Bistro Banquet', jpy: 20000, payer: 'xuan' }],
-    4: [{ id: 'e4', name: '地獄巡禮共通券 2張', jpy: 4400, payer: 'shared' }],
-    5: [{ id: 'e5', name: '由布まぶし心 釜飯', jpy: 5600, payer: 'shared' }],
-    6: [{ id: 'e6', name: '九州動物園門票＋叢林巴士 2人', jpy: 8200, payer: 'shared' }],
-    7: [{ id: 'e7', name: '別府纜車來回＋限定燒酎', jpy: 6800, payer: 'shared' }]
+    1: [{ id: 'e1', name: '唐戶市場河豚＆壽司', amount: 4000, currency: 'JPY', payer: 'shared' }],
+    2: [{ id: 'e2', name: '小倉市區午餐', amount: 2600, currency: 'JPY', payer: 'shared' }],
+    3: [{ id: 'e3', name: '狗狗生日餐 Bistro Banquet（刷卡示範）', amount: 4140, currency: 'TWD', payer: 'xuan' }],
+    4: [{ id: 'e4', name: '地獄巡禮共通券 2張', amount: 4400, currency: 'JPY', payer: 'shared' }],
+    5: [{ id: 'e5', name: '由布まぶし心 釜飯', amount: 5600, currency: 'JPY', payer: 'shared' }],
+    6: [{ id: 'e6', name: '九州動物園門票＋叢林巴士 2人', amount: 8200, currency: 'JPY', payer: 'shared' }],
+    7: [{ id: 'e7', name: '別府纜車來回＋限定燒酎', amount: 6800, currency: 'JPY', payer: 'shared' }]
   },
   checklist: {
     todo: [
@@ -1818,6 +1873,14 @@ const DEFAULT_DATA = {
       { id: 'pd4', text: '保暖衣物：防風厚外套、發熱衣、毛帽、圍巾、手套', done: false },
       { id: 'pd5', text: '個人換洗衣物、睡衣、好走防滑鞋、襪子', done: false },
       { id: 'pd6', text: '個人盥洗用品、防曬/保濕用品', done: false }
+    ],
+    shopping: [
+      { id: 's1', cat: '藥妝保養', text: '合利他命 EX PLUS 270錠（幫買/自用）', done: false },
+      { id: 's2', cat: '藥妝保養', text: '樂敦 V5 強目素 / DHC 保健品', done: false },
+      { id: 's3', cat: '服飾鞋包', text: 'GU 睡衣 / THE OUTLETS 1/2 新年福袋', done: false },
+      { id: 's4', cat: '零食酒類', text: '別府纜車「九州燒酎館」限定燒酎（放託運30kg）', done: false },
+      { id: 's5', cat: '零食酒類', text: '由布院 B-speak 瑞士卷 / 門司港燒咖哩調理包', done: false },
+      { id: 's6', cat: '周邊代購', text: '湯之坪街道 吉卜力橡子共和國 / 史努比茶屋限定品', done: false }
     ]
   }
 };
@@ -1834,7 +1897,6 @@ function loadData() {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved) {
       const parsed = JSON.parse(saved);
-      // Merge new fields safely if upgrading from older save
       return {
         ...JSON.parse(JSON.stringify(DEFAULT_DATA)),
         ...parsed,
@@ -2098,7 +2160,12 @@ function toggleSpotDone(spotId) {
   }
 }
 
-/* Daily Expenses & Dual-Person Split / Personal Toggle */
+/* Daily Expenses (Supports JPY & Direct TWD Credit Card Entries + Dual-Person Split) */
+function updateAmountPlaceholder() {
+  const cur = document.getElementById('exp-currency').value;
+  document.getElementById('exp-amount').placeholder = cur === 'TWD' ? '輸入台幣帳單金額' : '輸入日圓金額';
+}
+
 function setExpenseViewMode(mode) {
   expenseViewMode = mode;
   document.getElementById('btn-exp-shared').classList.toggle('active', mode === 'shared');
@@ -2114,6 +2181,14 @@ function setPersonalTarget(person) {
   renderDailyExpenses();
 }
 
+// Helper to normalize older items (that only had .jpy) and compute TWD equivalent
+function normalizeExpenseItem(exp, rate) {
+  const cur = exp.currency || 'JPY';
+  const rawAmt = exp.amount !== undefined ? Number(exp.amount) : (Number(exp.jpy) || 0);
+  const twdVal = cur === 'TWD' ? Math.round(rawAmt) : Math.round(rawAmt * rate);
+  return { cur, rawAmt, twdVal, payer: exp.payer || 'shared' };
+}
+
 function renderDailyExpenses() {
   const dayNum = appData.days[currentDayIdx].dayNum;
   const rate = appData.exchangeRate || 0.207;
@@ -2122,19 +2197,28 @@ function renderDailyExpenses() {
   const rawList = appData.expenses[dayNum] || [];
   const ul = document.getElementById('daily-expense-list');
 
-  let sharedJpy = 0;
-  let xuanOnlyJpy = 0;
-  let dogOnlyJpy = 0;
+  let sharedTwd = 0;
+  let xuanOnlyTwd = 0;
+  let dogOnlyTwd = 0;
+
+  let sharedPureJpy = 0;
+  let xuanOnlyPureJpy = 0;
+  let dogOnlyPureJpy = 0;
 
   rawList.forEach(exp => {
-    const amt = Number(exp.jpy) || 0;
-    const p = exp.payer || 'shared';
-    if (p === 'shared') sharedJpy += amt;
-    else if (p === 'xuan') xuanOnlyJpy += amt;
-    else if (p === 'dog') dogOnlyJpy += amt;
+    const { cur, rawAmt, twdVal, payer } = normalizeExpenseItem(exp, rate);
+    if (payer === 'shared') {
+      sharedTwd += twdVal;
+      if (cur === 'JPY') sharedPureJpy += rawAmt;
+    } else if (payer === 'xuan') {
+      xuanOnlyTwd += twdVal;
+      if (cur === 'JPY') xuanOnlyPureJpy += rawAmt;
+    } else if (payer === 'dog') {
+      dogOnlyTwd += twdVal;
+      if (cur === 'JPY') dogOnlyPureJpy += rawAmt;
+    }
   });
 
-  // Filter items displayed based on mode
   const displayList = rawList.map((exp, originalIdx) => ({ exp, originalIdx })).filter(({ exp }) => {
     const p = exp.payer || 'shared';
     if (expenseViewMode === 'shared') return true;
@@ -2142,10 +2226,10 @@ function renderDailyExpenses() {
   });
 
   ul.innerHTML = displayList.map(({ exp, originalIdx }) => {
-    const p = exp.payer || 'shared';
-    const amt = Number(exp.jpy) || 0;
-    const effectiveJpy = (expenseViewMode === 'personal' && p === 'shared') ? Math.round(amt / 2) : amt;
-    const twd = Math.round(effectiveJpy * rate);
+    const { cur, rawAmt, twdVal, payer } = normalizeExpenseItem(exp, rate);
+    const isPersonalSplit = (expenseViewMode === 'personal' && payer === 'shared');
+    const effRaw = isPersonalSplit ? Math.round(rawAmt / 2) : rawAmt;
+    const effTwd = isPersonalSplit ? Math.round(twdVal / 2) : twdVal;
 
     const badgeMap = {
       shared: '<span class="payer-badge payer-shared">共同平分</span>',
@@ -2153,16 +2237,23 @@ function renderDailyExpenses() {
       dog: '<span class="payer-badge payer-dog">狗狗個人</span>'
     };
 
-    const splitNote = (expenseViewMode === 'personal' && p === 'shared')
-      ? `<span style="font-size:12px; color:#526A80;">(總額¥${amt.toLocaleString()}÷2)</span>`
+    const curBadge = cur === 'TWD'
+      ? '<span class="currency-badge">台幣帳單</span>'
+      : '<span class="currency-badge">日圓</span>';
+
+    const priceDisplay = cur === 'TWD'
+      ? `<strong style="color:var(--mentaiko-red);">NT$${effTwd.toLocaleString()}</strong>`
+      : `<strong>¥${effRaw.toLocaleString()}</strong> <span style="color:var(--pine-green); font-size:14px;">(NT$${effTwd.toLocaleString()})</span>`;
+
+    const splitNote = isPersonalSplit
+      ? `<span style="font-size:12px; color:#526A80;">(總額${cur === 'TWD' ? 'NT$' : '¥'}${rawAmt.toLocaleString()}÷2)</span>`
       : '';
 
     return `
       <li class="expense-item">
-        <div>${badgeMap[p] || ''}<span>${formatDemoBadge(exp.name)}</span> ${splitNote}</div>
+        <div>${badgeMap[payer] || ''}${curBadge}<span>${formatDemoBadge(exp.name)}</span> ${splitNote}</div>
         <span style="display:flex; align-items:center; gap:6px; white-space:nowrap;">
-          <strong>¥${effectiveJpy.toLocaleString()}</strong>
-          <span style="color:var(--pine-green); font-size:14px;">(NT$${twd.toLocaleString()})</span>
+          ${priceDisplay}
           <button class="btn-small danger" style="padding:3px 8px; font-size:12px;" onclick="removeExpense(${originalIdx})">刪</button>
         </span>
       </li>
@@ -2171,33 +2262,37 @@ function renderDailyExpenses() {
 
   const summaryBox = document.getElementById('daily-expense-summary-box');
   if (expenseViewMode === 'shared') {
-    const totalJpy = sharedJpy + xuanOnlyJpy + dogOnlyJpy;
-    const xuanShareJpy = Math.round(sharedJpy / 2) + xuanOnlyJpy;
-    const dogShareJpy = Math.round(sharedJpy / 2) + dogOnlyJpy;
+    const totalTwd = sharedTwd + xuanOnlyTwd + dogOnlyTwd;
+    const totalPureJpy = sharedPureJpy + xuanOnlyPureJpy + dogOnlyPureJpy;
+    const xuanShareTwd = Math.round(sharedTwd / 2) + xuanOnlyTwd;
+    const dogShareTwd = Math.round(sharedTwd / 2) + dogOnlyTwd;
 
     summaryBox.innerHTML = `
       <div style="display:flex; justify-content:space-between; font-weight:900; font-size:16px; margin-bottom:4px;">
-        <span>本日雙人總花費：</span>
-        <span style="color:var(--mentaiko-red);">¥${totalJpy.toLocaleString()}（約 NT$${Math.round(totalJpy * rate).toLocaleString()}）</span>
+        <span>本日雙人總花費（折合台幣）：</span>
+        <span style="color:var(--mentaiko-red);">NT$${totalTwd.toLocaleString()}</span>
+      </div>
+      <div style="font-size:13px; color:#526A80; margin-bottom:6px;">
+        （含日圓現金累計 ¥${totalPureJpy.toLocaleString()} ＋ 直接輸入之台幣帳單）
       </div>
       <div style="display:flex; justify-content:space-between; font-size:14px; color:var(--hakata-blue);">
         <span>👩 萱應負擔（平分+個人）：</span>
-        <strong>¥${xuanShareJpy.toLocaleString()}（NT$${Math.round(xuanShareJpy * rate).toLocaleString()}）</strong>
+        <strong>NT$${xuanShareTwd.toLocaleString()}</strong>
       </div>
       <div style="display:flex; justify-content:space-between; font-size:14px; color:var(--hakata-blue);">
         <span>🐶 狗狗應負擔（平分+個人）：</span>
-        <strong>¥${dogShareJpy.toLocaleString()}（NT$${Math.round(dogShareJpy * rate).toLocaleString()}）</strong>
+        <strong>NT$${dogShareTwd.toLocaleString()}</strong>
       </div>
     `;
   } else {
     const targetName = personalTarget === 'xuan' ? '👩 萱' : '🐶 狗狗';
-    const personalJpy = Math.round(sharedJpy / 2) + (personalTarget === 'xuan' ? xuanOnlyJpy : dogOnlyJpy);
+    const personalTwd = Math.round(sharedTwd / 2) + (personalTarget === 'xuan' ? xuanOnlyTwd : dogOnlyTwd);
     summaryBox.innerHTML = `
       <div style="display:flex; justify-content:space-between; font-weight:900; font-size:16px;">
         <span>${targetName} 本日個人總花費：</span>
-        <span style="color:var(--mentaiko-red);">¥${personalJpy.toLocaleString()}（約 NT$${Math.round(personalJpy * rate).toLocaleString()}）</span>
+        <span style="color:var(--mentaiko-red);">NT$${personalTwd.toLocaleString()}</span>
       </div>
-      <div style="font-size:13px; color:#526A80; margin-top:2px;">* 已自動計入「共同平分項目的一半」＋「個人專屬花費」。</div>
+      <div style="font-size:13px; color:#526A80; margin-top:2px;">* 已自動整合「共同平分項目的一半」＋「個人專屬花費（日圓換算＋台幣帳單）」。</div>
     `;
   }
 }
@@ -2214,22 +2309,25 @@ function updateExchangeRate(val) {
 
 function addExpense() {
   const nameEl = document.getElementById('exp-name');
-  const jpyEl = document.getElementById('exp-jpy');
+  const amtEl = document.getElementById('exp-amount');
+  const curEl = document.getElementById('exp-currency');
   const payerEl = document.getElementById('exp-payer');
+
   const name = nameEl.value.trim();
-  const jpy = parseInt(jpyEl.value, 10);
+  const amount = parseInt(amtEl.value, 10);
+  const currency = curEl.value;
   const payer = payerEl.value;
 
-  if (!name || isNaN(jpy) || jpy <= 0) {
-    alert('請輸入有效的項目名稱與日圓金額！');
+  if (!name || isNaN(amount) || amount <= 0) {
+    alert('請輸入有效的消費項目名稱與金額！');
     return;
   }
 
   const dayNum = appData.days[currentDayIdx].dayNum;
   if (!appData.expenses[dayNum]) appData.expenses[dayNum] = [];
-  appData.expenses[dayNum].push({ id: 'e' + Date.now(), name, jpy, payer });
+  appData.expenses[dayNum].push({ id: 'e' + Date.now(), name, amount, currency, payer });
   nameEl.value = '';
-  jpyEl.value = '';
+  amtEl.value = '';
   saveData();
   renderDailyExpenses();
 }
@@ -2241,7 +2339,7 @@ function removeExpense(idx) {
   renderDailyExpenses();
 }
 
-/* Checklist & Two-Person Packing List */
+/* Checklist, Two-Person Packing List & Shopping List */
 function switchPackingPerson(person) {
   activePackingPerson = person;
   document.getElementById('tab-pack-xuan').classList.toggle('active', person === 'xuan');
@@ -2279,7 +2377,7 @@ function renderChecklist() {
   const personLabel = activePackingPerson === 'xuan' ? '萱' : '狗狗';
   document.getElementById('person-packing-badge').textContent = `${personLabel}：${personDone}/${packItems.length}`;
 
-  // 3. Overall Progress
+  // 3. Overall Progress (To-Do + Both Packing Lists)
   const allItems = [
     ...todoItems,
     ...(appData.checklist.packingXuan || []),
@@ -2292,6 +2390,23 @@ function renderChecklist() {
   document.getElementById('progress-text').textContent = `總進度：已完成 ${doneCount} / ${totalCount} 項`;
   document.getElementById('progress-percent').textContent = `${pct}%`;
   document.getElementById('progress-bar-fill').style.width = `${pct}%`;
+
+  // 4. Shopping List
+  const shopItems = appData.checklist.shopping || [];
+  const shopDone = shopItems.filter(i => i.done).length;
+  document.getElementById('shopping-count-badge').textContent = `已買 ${shopDone}/${shopItems.length}`;
+  document.getElementById('shopping-list-ul').innerHTML = shopItems.map((item, idx) => `
+    <li class="checklist-li ${item.done ? 'done' : ''}">
+      <label class="check-label" style="flex:1;">
+        <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleShoppingItem(${idx})">
+        <span>
+          ${item.cat ? `<span class="shop-cat-badge">${item.cat}</span>` : ''}
+          <span class="cl-text">${item.text}</span>
+        </span>
+      </label>
+      <button class="btn-small danger" style="padding:3px 8px; font-size:12px;" onclick="removeShoppingItem(${idx})">移除</button>
+    </li>
+  `).join('') || '<li style="color:#6B8299; font-size:15px; padding:6px 0;">尚無購買清單項目，可在下方新增。</li>';
 }
 
 function toggleTodoItem(idx) {
@@ -2345,6 +2460,36 @@ function removePackingItem(packKey, idx) {
   renderChecklist();
 }
 
+function toggleShoppingItem(idx) {
+  appData.checklist.shopping[idx].done = !appData.checklist.shopping[idx].done;
+  saveData();
+  renderChecklist();
+}
+
+function addShoppingItem() {
+  const catEl = document.getElementById('new-shop-cat');
+  const inputEl = document.getElementById('new-shop-input');
+  const text = inputEl.value.trim();
+  if (!text) return;
+
+  if (!appData.checklist.shopping) appData.checklist.shopping = [];
+  appData.checklist.shopping.push({
+    id: 's' + Date.now(),
+    cat: catEl.value,
+    text,
+    done: false
+  });
+  inputEl.value = '';
+  saveData();
+  renderChecklist();
+}
+
+function removeShoppingItem(idx) {
+  appData.checklist.shopping.splice(idx, 1);
+  saveData();
+  renderChecklist();
+}
+
 /* Hotels, Quick Info & Total Budget */
 function renderHotelsAndInfo() {
   const container = document.getElementById('hotels-container');
@@ -2386,29 +2531,26 @@ function renderBudgetSummary() {
   const esimTwd = Number(fc.esimTotalTwd) || 0;
   const insuranceTwd = Number(fc.insuranceTotalTwd) || 0;
 
-  let sharedJpy = 0;
-  let xuanOnlyJpy = 0;
-  let dogOnlyJpy = 0;
+  let sharedTwd = 0;
+  let xuanOnlyTwd = 0;
+  let dogOnlyTwd = 0;
 
   for (let d = 1; d <= 7; d++) {
     const list = appData.expenses[d] || [];
     list.forEach(item => {
-      const amt = Number(item.jpy) || 0;
-      const p = item.payer || 'shared';
-      if (p === 'shared') sharedJpy += amt;
-      else if (p === 'xuan') xuanOnlyJpy += amt;
-      else if (p === 'dog') dogOnlyJpy += amt;
+      const { twdVal, payer } = normalizeExpenseItem(item, rate);
+      if (payer === 'shared') sharedTwd += twdVal;
+      else if (payer === 'xuan') xuanOnlyTwd += twdVal;
+      else if (payer === 'dog') dogOnlyTwd += twdVal;
     });
   }
 
-  const totalDailyJpy = sharedJpy + xuanOnlyJpy + dogOnlyJpy;
-  const dailyExpTwd = Math.round(totalDailyJpy * rate);
+  const dailyExpTwd = sharedTwd + xuanOnlyTwd + dogOnlyTwd;
   const grandTotalTwd = flightTwoPeople + hotelTotalTwd + esimTwd + insuranceTwd + dailyExpTwd;
 
-  // Individual total breakdown (half of fixed shared costs + personal daily expenses)
   const fixedPerPersonTwd = Math.round((flightTwoPeople + hotelTotalTwd + esimTwd + insuranceTwd) / 2);
-  const xuanTotalTwd = fixedPerPersonTwd + Math.round((sharedJpy / 2 + xuanOnlyJpy) * rate);
-  const dogTotalTwd = fixedPerPersonTwd + Math.round((sharedJpy / 2 + dogOnlyJpy) * rate);
+  const xuanTotalTwd = fixedPerPersonTwd + Math.round(sharedTwd / 2) + xuanOnlyTwd;
+  const dogTotalTwd = fixedPerPersonTwd + Math.round(sharedTwd / 2) + dogOnlyTwd;
 
   document.getElementById('budget-summary-table').innerHTML = `
     <thead>
@@ -2435,7 +2577,7 @@ function renderBudgetSummary() {
         <td class="num">NT$${insuranceTwd.toLocaleString()}</td>
       </tr>
       <tr>
-        <td>7 日現場花費（¥${totalDailyJpy.toLocaleString()} × ${rate}）</td>
+        <td>7 日現場花費（日圓換算＋台幣刷卡帳單）</td>
         <td class="num">NT$${dailyExpTwd.toLocaleString()}</td>
       </tr>
       <tr style="background-color:#FFF3D6; font-weight:900; font-size:16px;">
@@ -2473,13 +2615,13 @@ function closeModal() {
 function openFlightModal() {
   const { outbound, inbound } = appData.flights;
   openModal('編輯去回程航班資訊', `
-    <div class="modal-field"><label>去程航班編號（把 [示範資料] 刪掉即會移除黃色標籤）</label><input id="m-ob-no" value="${outbound.flightNo}"></div>
+    <div class="modal-field"><label>去程航班編號（刪掉 [示範資料] 即移除標籤）</label><input id="m-ob-no" value="${outbound.flightNo}"></div>
     <div class="modal-field"><label>去程出發／抵達航廈</label><input id="m-ob-term" value="${outbound.depTerminal} / ${outbound.arrTerminal}"></div>
     <div class="modal-field"><label>去程起降時間</label><input id="m-ob-time" value="${outbound.depTime} → ${outbound.arrTime}"></div>
     <div class="modal-field"><label>去程行李額度</label><input id="m-ob-bag" value="${outbound.baggage}"></div>
     <div class="modal-field"><label>去程備註提醒</label><input id="m-ob-note" value="${outbound.note}"></div>
     <hr style="border:none; border-top:1px dashed #ccc; margin:12px 0;">
-    <div class="modal-field"><label>回程航班編號（把 [示範資料] 刪掉即會移除黃色標籤）</label><input id="m-ib-no" value="${inbound.flightNo}"></div>
+    <div class="modal-field"><label>回程航班編號（刪掉 [示範資料] 即移除標籤）</label><input id="m-ib-no" value="${inbound.flightNo}"></div>
     <div class="modal-field"><label>回程出發／抵達航廈</label><input id="m-ib-term" value="${inbound.depTerminal} / ${inbound.arrTerminal}"></div>
     <div class="modal-field"><label>回程起降時間</label><input id="m-ib-time" value="${inbound.depTime} → ${inbound.arrTime}"></div>
     <div class="modal-field"><label>回程行李額度</label><input id="m-ib-bag" value="${inbound.baggage}"></div>
