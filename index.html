@@ -134,7 +134,7 @@
     animation: driftWave 4.5s ease-in-out infinite;
   }
 
-  /* Navigation Grid (Scrolls naturally, not fixed) */
+  /* Navigation Grid */
   .main-nav {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -485,6 +485,17 @@
     font-size: 14px;
     font-weight: 700;
   }
+
+  .weather-status-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 6px;
+    margin-left: 4px;
+  }
+  .ws-live { background-color: var(--pine-green); color: #FFFFFF; }
+  .ws-ref { background-color: #E2E8F0; color: #334155; }
 
   .hotel-mini {
     margin-top: 8px;
@@ -938,6 +949,29 @@
     text-align: right;
   }
 
+  /* Phrase & Sync Cards */
+  .phrase-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .phrase-item {
+    background-color: var(--card-neutral);
+    border: 1px solid #CBD8D6;
+    border-radius: 10px;
+    padding: 8px 12px;
+  }
+  .phrase-jp {
+    font-size: 17px;
+    font-weight: 900;
+    color: var(--hakata-blue);
+  }
+  .phrase-zh {
+    font-size: 14px;
+    color: var(--pine-green);
+    font-weight: 700;
+  }
+
   /* Back to Top / Main Menu Button */
   .back-menu-btn {
     width: 100%;
@@ -1145,7 +1179,7 @@
     <!-- 7 Day Selector Pills -->
     <div class="day-selector" id="day-selector" role="tablist" aria-label="選擇旅行日期"></div>
 
-    <!-- Sticky Daily Summary -->
+    <!-- Sticky Daily Summary (Auto-Updates Live Weather via Open-Meteo API) -->
     <div class="sticky-summary" id="sticky-daily-summary"></div>
 
     <!-- Sunny / Rainy Mode Toggle -->
@@ -1162,20 +1196,18 @@
     <!-- Timeline List -->
     <div id="timeline-container"></div>
 
-    <!-- Daily Expense Tracker (Supports JPY & Direct TWD Credit Card Billing + Split/Personal) -->
+    <!-- Daily Expense Tracker -->
     <div class="expense-card">
       <h2 class="section-heading">
         <span>💴 當日花費紀錄</span>
         <span style="font-size:13px; color:var(--pine-green);">支援日圓／台幣帳單＋分帳</span>
       </h2>
 
-      <!-- Expense View Mode Toggle -->
       <div class="split-toggle-group">
         <button class="split-btn active" id="btn-exp-shared" onclick="setExpenseViewMode('shared')">👫 雙人共同分帳總覽</button>
         <button class="split-btn" id="btn-exp-personal" onclick="setExpenseViewMode('personal')">👤 個人花費檢視（萱/狗狗）</button>
       </div>
 
-      <!-- Personal Sub-selector -->
       <div id="personal-filter-bar" style="display:none; margin-bottom:10px; gap:8px;">
         <button class="btn-small" id="btn-filter-xuan" onclick="setPersonalTarget('xuan')" style="flex:1;">只看「萱」的支出</button>
         <button class="btn-small secondary" id="btn-filter-dog" onclick="setPersonalTarget('dog')" style="flex:1;">只看「狗狗」的支出</button>
@@ -1186,7 +1218,6 @@
         <input type="number" id="exchange-rate-input" class="input-field" style="width:105px; text-align:right;" step="0.001" min="0.01" onchange="updateExchangeRate(this.value)">
       </div>
 
-      <!-- Input Form with Currency Selector (JPY or TWD) -->
       <div class="expense-form">
         <div class="expense-form-row">
           <input type="text" id="exp-name" class="input-field" style="flex:1;" placeholder="消費項目（如：燒咖哩、刷卡買鞋）">
@@ -1264,7 +1295,7 @@
       </div>
     </div>
 
-    <!-- Shopping List (Editable Add / Remove / Check) -->
+    <!-- Shopping List -->
     <div class="card" style="border-left: 7px solid var(--ume-pink);">
       <h2 class="section-heading">
         <span>🛍️ 日本必買＆代購清單</span>
@@ -1299,6 +1330,29 @@
 
     <!-- Hotels List -->
     <div id="hotels-container"></div>
+
+    <!-- Practical Japanese Travel Phrases (Finger-Pointing Helper) -->
+    <div class="card">
+      <h2 class="section-heading">🗣️ 日本現場手指日語速查卡</h2>
+      <div class="phrase-grid">
+        <div class="phrase-item">
+          <div class="phrase-zh">寄放行李（12/31 早上、1/1 換飯店、1/3 抵達別府）</div>
+          <div class="phrase-jp">チェックイン前ですが、荷物を預かっていただけますか？</div>
+        </div>
+        <div class="phrase-item">
+          <div class="phrase-zh">辦理免稅結帳（THE OUTLETS、LOFT、藥妝店）</div>
+          <div class="phrase-jp">免税（めんぜい）をお願いできますか？パスポートはこちらです。</div>
+        </div>
+        <div class="phrase-item">
+          <div class="phrase-zh">餐廳有預約（1/2 晚上 20:00 狗狗生日餐）</div>
+          <div class="phrase-jp">20時に予約している（予約名）です。</div>
+        </div>
+        <div class="phrase-item">
+          <div class="phrase-zh">請櫃檯幫忙叫計程車（1/5 葫蘆溫泉去湯霧展望台）</div>
+          <div class="phrase-jp">すみません、タクシーを1台呼んでいただけますか？</div>
+        </div>
+      </div>
+    </div>
 
     <!-- Souvenirs & Tax-Free Guide -->
     <div class="card">
@@ -1350,6 +1404,18 @@
       </p>
     </div>
 
+    <!-- Dual-Phone Backup & Sync Card -->
+    <div class="card">
+      <h2 class="section-heading">📲 雙人資料同步與備份（傳給狗狗）</h2>
+      <p style="margin:0 0 10px; font-size:15px;">
+        因為資料儲存在各自手機瀏覽器裡，想把最新記帳或購物清單同步給另一半，可點選「複製備份碼」傳 LINE 給對方貼上匯入！
+      </p>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn-small" style="flex:1;" onclick="exportBackupCode()">📤 複製備份碼（傳給對方）</button>
+        <button class="btn-small secondary" style="flex:1;" onclick="openImportModal()">📥 貼上匯入資料</button>
+      </div>
+    </div>
+
     <div style="text-align:center; margin-top:12px;">
       <button class="btn-small secondary" onclick="resetAllData()">恢復預設行程資料</button>
     </div>
@@ -1372,7 +1438,8 @@
 </div>
 
 <script>
-const STORAGE_KEY = 'kitakyushu_2027_handbook_v3';
+const STORAGE_KEY = 'kitakyushu_2027_handbook_v4';
+const WEATHER_CACHE_KEY = 'kitakyushu_2027_weather_cache_v1';
 
 const DEFAULT_DATA = {
   exchangeRate: 0.207,
@@ -1457,6 +1524,11 @@ const DEFAULT_DATA = {
   days: [
     {
       dayNum: 1,
+      isoDate: '2026-12-31',
+      cityLabel: '北九州・門司港',
+      lat: 33.8833,
+      lon: 130.8752,
+      tenkiUrl: 'https://tenki.jp/forecast/9/43/8220/40100/',
       dateLabel: '12/31',
       weekday: '週四',
       title: '抵達北九州・下關唐戶市場＆門司港跨年',
@@ -1533,6 +1605,11 @@ const DEFAULT_DATA = {
     },
     {
       dayNum: 2,
+      isoDate: '2027-01-01',
+      cityLabel: '北九州・皿倉山',
+      lat: 33.8469,
+      lon: 130.7997,
+      tenkiUrl: 'https://tenki.jp/forecast/9/43/8220/40100/',
       dateLabel: '01/01',
       weekday: '週五',
       title: '皿倉山元旦第一道曙光・小倉城漫步',
@@ -1593,6 +1670,11 @@ const DEFAULT_DATA = {
     },
     {
       dayNum: 3,
+      isoDate: '2027-01-02',
+      cityLabel: '北九州・小倉',
+      lat: 33.8833,
+      lon: 130.8752,
+      tenkiUrl: 'https://tenki.jp/forecast/9/43/8220/40100/',
       dateLabel: '01/02',
       weekday: '週六',
       title: '新年首賣福袋血拼・狗狗生日大餐',
@@ -1637,6 +1719,11 @@ const DEFAULT_DATA = {
     },
     {
       dayNum: 4,
+      isoDate: '2027-01-03',
+      cityLabel: '別府溫泉',
+      lat: 33.2846,
+      lon: 131.4912,
+      tenkiUrl: 'https://tenki.jp/forecast/9/47/8310/44202/',
       dateLabel: '01/03',
       weekday: '週日',
       title: '移動至別府溫泉・鐵輪地獄池巡禮',
@@ -1681,6 +1768,11 @@ const DEFAULT_DATA = {
     },
     {
       dayNum: 5,
+      isoDate: '2027-01-04',
+      cityLabel: '由布院',
+      lat: 33.2654,
+      lon: 131.3551,
+      tenkiUrl: 'https://tenki.jp/forecast/9/47/8320/44213/',
       dateLabel: '01/04',
       weekday: '週一',
       title: '輕裝由布院一日遊・金鱗湖與湯之坪街道',
@@ -1741,6 +1833,11 @@ const DEFAULT_DATA = {
     },
     {
       dayNum: 6,
+      isoDate: '2027-01-05',
+      cityLabel: '別府・動物園',
+      lat: 33.3468,
+      lon: 131.3853,
+      tenkiUrl: 'https://tenki.jp/forecast/9/47/8310/44202/',
       dateLabel: '01/05',
       weekday: '週二',
       title: '九州自然動物園餵獅子・葫蘆溫泉砂浴',
@@ -1785,6 +1882,11 @@ const DEFAULT_DATA = {
     },
     {
       dayNum: 7,
+      isoDate: '2027-01-06',
+      cityLabel: '別府・北九州機場',
+      lat: 33.2846,
+      lon: 131.4912,
+      tenkiUrl: 'https://tenki.jp/forecast/9/47/8310/44202/',
       dateLabel: '01/06',
       weekday: '週三',
       title: '別府纜車買限定燒酎・朝見神社・平安返台',
@@ -1886,11 +1988,12 @@ const DEFAULT_DATA = {
 };
 
 let appData = loadData();
+let liveWeatherMap = loadWeatherCache(); // { '2026-12-31': { icon, temp, rain, outfit, isLive } }
 let currentDayIdx = 0;
 let currentWeatherMode = 'sunny';
-let expenseViewMode = 'shared'; // 'shared' | 'personal'
-let personalTarget = 'xuan';    // 'xuan' | 'dog'
-let activePackingPerson = 'xuan'; // 'xuan' | 'dog'
+let expenseViewMode = 'shared';
+let personalTarget = 'xuan';
+let activePackingPerson = 'xuan';
 
 function loadData() {
   try {
@@ -1915,6 +2018,122 @@ function saveData() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
   } catch (e) {
     console.warn('localStorage save failed', e);
+  }
+}
+
+function loadWeatherCache() {
+  try {
+    const raw = localStorage.getItem(WEATHER_CACHE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function saveWeatherCache(map) {
+  try {
+    localStorage.setItem(WEATHER_CACHE_KEY, JSON.stringify(map));
+  } catch (e) {}
+}
+
+/* ==================== AUTO LIVE WEATHER FETCH (OPEN-METEO API) ==================== */
+function mapWmoCodeToWeather(code, minT, maxT, rainProb) {
+  let icon = '⛅';
+  let desc = '多雲時晴';
+  if (code === 0) { icon = '☀️'; desc = '晴朗無雲'; }
+  else if (code >= 1 && code <= 3) { icon = '🌤️'; desc = '晴時多雲'; }
+  else if (code >= 45 && code <= 48) { icon = '🌫️'; desc = '有霧注意能見度'; }
+  else if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) { icon = '🌧️'; desc = '有雨建議備傘'; }
+  else if ((code >= 71 && code <= 77) || (code >= 85 && code <= 86)) { icon = '❄️'; desc = '降雪低溫注意路面'; }
+  else if (code >= 95) { icon = '⛈️'; desc = '雷陣雨'; }
+
+  let outfit = `${desc}｜`;
+  if (minT <= 2) {
+    outfit += `低溫下探 ${minT}°C，務必穿防風羽絨衣＋發熱衣＋圍巾手套`;
+  } else if (minT <= 6) {
+    outfit += `早晚偏冷（${minT}°C），建議洋蔥式穿搭＋保暖外套`;
+  } else {
+    outfit += `氣候溫和舒適，防風外套搭配輕便內搭即可`;
+  }
+  if (rainProb >= 40) {
+    outfit += '（降雨機率高，建議攜帶折疊傘與防滑鞋）';
+  }
+  return { icon, desc, outfit };
+}
+
+async function fetchLiveWeatherAllDays(forceAlert = false) {
+  // Fetch 16-day forecast from Open-Meteo for Kitakyushu, Beppu, and Yufuin
+  const locations = [
+    { key: 'kitakyushu', lat: 33.8833, lon: 130.8752 },
+    { key: 'beppu', lat: 33.2846, lon: 131.4912 },
+    { key: 'yufuin', lat: 33.2654, lon: 131.3551 }
+  ];
+
+  try {
+    const responses = await Promise.all(
+      locations.map(loc =>
+        fetch(`https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}&daily=weathercode,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTokyo&forecast_days=16`)
+          .then(r => r.ok ? r.json() : null)
+          .catch(() => null)
+      )
+    );
+
+    const byLoc = {};
+    locations.forEach((loc, i) => {
+      if (responses[i] && responses[i].daily) {
+        byLoc[loc.key] = responses[i].daily;
+      }
+    });
+
+    if (Object.keys(byLoc).length === 0) {
+      if (forceAlert) alert('目前處於離線狀態或無法連線氣象伺服器，將繼續顯示離線參考氣溫。');
+      return;
+    }
+
+    let updatedCount = 0;
+    const newCache = { ...liveWeatherMap };
+
+    appData.days.forEach(d => {
+      let locKey = 'kitakyushu';
+      if (d.dayNum === 4 || d.dayNum === 6 || d.dayNum === 7) locKey = 'beppu';
+      else if (d.dayNum === 5) locKey = 'yufuin';
+
+      const daily = byLoc[locKey];
+      if (!daily || !daily.time) return;
+
+      const dateIdx = daily.time.indexOf(d.isoDate);
+      if (dateIdx !== -1) {
+        const minT = Math.round(daily.temperature_2m_min[dateIdx]);
+        const maxT = Math.round(daily.temperature_2m_max[dateIdx]);
+        const rainProb = daily.precipitation_probability_max[dateIdx] ?? 0;
+        const wCode = daily.weathercode[dateIdx] ?? 2;
+        const parsed = mapWmoCodeToWeather(wCode, minT, maxT, rainProb);
+
+        newCache[d.isoDate] = {
+          icon: parsed.icon,
+          temp: `${minT}°C ~ ${maxT}°C`,
+          rain: `${rainProb}%`,
+          outfit: parsed.outfit,
+          isLive: true,
+          updatedAt: new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' })
+        };
+        updatedCount++;
+      }
+    });
+
+    liveWeatherMap = newCache;
+    saveWeatherCache(liveWeatherMap);
+    renderDailyContent();
+
+    if (forceAlert) {
+      if (updatedCount > 0) {
+        alert(`已成功更新 ${updatedCount} 天的最新日本氣象預報！`);
+      } else {
+        alert('已連線氣象資料庫！目前距離出發尚超過 16 天預報視窗，接近出發前兩週（約 12/17 起）打開網頁就會自動帶入逐日真實預報喔！');
+      }
+    }
+  } catch (err) {
+    console.warn('Weather fetch error:', err);
   }
 }
 
@@ -2078,6 +2297,11 @@ function setWeatherMode(mode) {
 function renderDailyContent() {
   const day = appData.days[currentDayIdx];
   const hotel = appData.hotels[day.hotelIndex];
+  const liveW = liveWeatherMap[day.isoDate];
+  const activeWeather = liveW || day.weather;
+  const sourceBadge = liveW
+    ? `<span class="weather-status-badge ws-live">即時預報</span>`
+    : `<span class="weather-status-badge ws-ref">冬季參考</span>`;
 
   const stickyEl = document.getElementById('sticky-daily-summary');
   stickyEl.innerHTML = `
@@ -2087,12 +2311,17 @@ function renderDailyContent() {
         <div style="font-size:14px; font-weight:700; color:var(--pine-green);">${day.title}</div>
       </div>
       <div class="weather-chip">
-        <span>${day.weather.icon}</span>
-        <span>${day.weather.temp}｜降雨 ${day.weather.rain}</span>
+        <span>${activeWeather.icon}</span>
+        <span>${activeWeather.temp}｜降雨 ${activeWeather.rain}</span>
+        ${sourceBadge}
       </div>
     </div>
-    <div style="font-size:14px; margin-top:4px; color:#23406B;">
-      🧥 <strong>穿搭：</strong>${day.weather.outfit}
+    <div style="font-size:14px; margin-top:6px; color:#23406B; display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+      <span>🧥 <strong>穿搭建議：</strong>${activeWeather.outfit}</span>
+      <div style="display:flex; gap:4px; flex-shrink:0;">
+        <button class="btn-small secondary" style="padding:3px 8px; font-size:12px;" onclick="fetchLiveWeatherAllDays(true)">🔄 更新</button>
+        <a href="${day.tenkiUrl}" target="_blank" rel="noopener" class="btn-small secondary" style="padding:3px 8px; font-size:12px; text-decoration:none;">tenki.jp</a>
+      </div>
     </div>
     <div class="hotel-mini">
       <div>
@@ -2160,7 +2389,7 @@ function toggleSpotDone(spotId) {
   }
 }
 
-/* Daily Expenses (Supports JPY & Direct TWD Credit Card Entries + Dual-Person Split) */
+/* Daily Expenses */
 function updateAmountPlaceholder() {
   const cur = document.getElementById('exp-currency').value;
   document.getElementById('exp-amount').placeholder = cur === 'TWD' ? '輸入台幣帳單金額' : '輸入日圓金額';
@@ -2181,7 +2410,6 @@ function setPersonalTarget(person) {
   renderDailyExpenses();
 }
 
-// Helper to normalize older items (that only had .jpy) and compute TWD equivalent
 function normalizeExpenseItem(exp, rate) {
   const cur = exp.currency || 'JPY';
   const rawAmt = exp.amount !== undefined ? Number(exp.amount) : (Number(exp.jpy) || 0);
@@ -2348,7 +2576,6 @@ function switchPackingPerson(person) {
 }
 
 function renderChecklist() {
-  // 1. Shared To-Do
   const todoItems = appData.checklist.todo || [];
   document.getElementById('todo-list-ul').innerHTML = todoItems.map((item, idx) => `
     <li class="checklist-li ${item.done ? 'done' : ''}">
@@ -2360,7 +2587,6 @@ function renderChecklist() {
     </li>
   `).join('');
 
-  // 2. Active Person Packing List
   const packKey = activePackingPerson === 'xuan' ? 'packingXuan' : 'packingDog';
   const packItems = appData.checklist[packKey] || [];
   document.getElementById('packing-list-ul').innerHTML = packItems.map((item, idx) => `
@@ -2377,7 +2603,6 @@ function renderChecklist() {
   const personLabel = activePackingPerson === 'xuan' ? '萱' : '狗狗';
   document.getElementById('person-packing-badge').textContent = `${personLabel}：${personDone}/${packItems.length}`;
 
-  // 3. Overall Progress (To-Do + Both Packing Lists)
   const allItems = [
     ...todoItems,
     ...(appData.checklist.packingXuan || []),
@@ -2391,7 +2616,6 @@ function renderChecklist() {
   document.getElementById('progress-percent').textContent = `${pct}%`;
   document.getElementById('progress-bar-fill').style.width = `${pct}%`;
 
-  // 4. Shopping List
   const shopItems = appData.checklist.shopping || [];
   const shopDone = shopItems.filter(i => i.done).length;
   document.getElementById('shopping-count-badge').textContent = `已買 ${shopDone}/${shopItems.length}`;
@@ -2596,6 +2820,57 @@ function renderBudgetSummary() {
   `;
 }
 
+/* Dual-Phone Backup & Sync */
+function exportBackupCode() {
+  try {
+    const jsonStr = JSON.stringify(appData);
+    const encoded = btoa(unescape(encodeURIComponent(jsonStr)));
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(encoded).then(() => {
+        alert('✅ 已複製最新備份碼！請直接到 LINE 貼上傳給對方。');
+      }).catch(() => {
+        openExportFallbackModal(encoded);
+      });
+    } else {
+      openExportFallbackModal(encoded);
+    }
+  } catch (e) {
+    alert('匯出失敗，請稍後再試。');
+  }
+}
+
+function openExportFallbackModal(encoded) {
+  openModal('複製備份碼（全選複製傳給對方）', `
+    <div class="modal-field"><textarea id="m-exp-code" rows="5" readonly>${encoded}</textarea></div>
+  `, () => {});
+}
+
+function openImportModal() {
+  openModal('貼上對方傳來的備份碼', `
+    <div class="modal-field">
+      <label>貼上備份碼後按儲存，即可同步對方的最新記帳、清單與編輯內容：</label>
+      <textarea id="m-imp-code" rows="5" placeholder="請在此貼上備份碼..."></textarea>
+    </div>
+  `, () => {
+    const raw = document.getElementById('m-imp-code').value.trim();
+    if (!raw) return;
+    try {
+      const jsonStr = decodeURIComponent(escape(atob(raw)));
+      const parsed = JSON.parse(jsonStr);
+      if (parsed && parsed.days && parsed.checklist) {
+        appData = parsed;
+        saveData();
+        renderAll();
+        alert('🎉 同步匯入成功！');
+      } else {
+        alert('備份碼格式不正確，請確認有完整複製。');
+      }
+    } catch (e) {
+      alert('無法解析備份碼，請確認複製時沒有漏掉前後文字。');
+    }
+  });
+}
+
 /* Interactive Modals for In-Browser Editing */
 function openModal(title, bodyHtml, onSave) {
   document.getElementById('modal-title').textContent = title;
@@ -2787,6 +3062,7 @@ function renderAll() {
 }
 
 renderAll();
+fetchLiveWeatherAllDays(false);
 setInterval(updateTripStatus, 1000);
 </script>
 </body>
